@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Rover Lunaire</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;background:#0b0f18;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;touch-action:none;}
+#root{width:100%;height:100%;display:flex;flex-direction:column;}
+#top{height:36px;background:#111827;border-bottom:1px solid #1f2937;display:flex;align-items:center;justify-content:space-between;padding:0 14px;flex-shrink:0;}
+.ttl{font-size:12px;font-weight:700;letter-spacing:.1em;color:#e5e7eb;text-transform:uppercase;}
+.sta{display:flex;align-items:center;gap:5px;font-size:11px;color:#6b7280;}
+.sdot{width:7px;height:7px;border-radius:50%;background:#22c55e;transition:background .3s;}
+#mid{flex:1;display:flex;align-items:center;justify-content:space-around;padding:6px 10px;gap:6px;min-height:0;}
+.panel{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;}
+.plbl{font-size:9px;font-weight:700;letter-spacing:.12em;color:#4b5563;text-transform:uppercase;}
+.jzone{position:relative;width:min(42vw,180px);height:min(42vw,180px);}
+.jbase{position:absolute;inset:0;border-radius:50%;background:#111827;border:1.5px solid #1f2937;}
+.jring{position:absolute;inset:16%;border-radius:50%;border:1px dashed #1f2937;}
+.jknob{position:absolute;width:36%;height:36%;border-radius:50%;background:#1e293b;border:2px solid #3b82f6;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;will-change:top;}
+.jcore{width:38%;height:38%;border-radius:50%;background:#3b82f6;}
+.bars{display:flex;gap:6px;}
+.bc{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.bval{font-size:10px;font-weight:600;color:#e5e7eb;min-width:22px;text-align:center;}
+.btrk{width:14px;height:56px;background:#111827;border-radius:3px;border:1px solid #1f2937;overflow:hidden;display:flex;align-items:flex-end;}
+.bfil{width:100%;border-radius:2px;transition:height .07s linear,background .07s;}
+.bnm{font-size:9px;color:#6b7280;font-weight:600;}
+#ctr{display:flex;flex-direction:column;align-items:center;gap:10px;width:96px;flex-shrink:0;}
+.spd{width:60px;height:60px;border-radius:50%;background:#111827;border:2px solid #1f2937;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.spdv{font-size:22px;font-weight:700;color:#f9fafb;line-height:1;}
+.spdu{font-size:8px;color:#6b7280;font-weight:600;}
+#syncbtn{width:100%;padding:7px 0;background:#111827;border:1.5px solid #1f2937;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;user-select:none;transition:border-color .2s,background .2s;}
+#syncbtn.on{border-color:#22c55e;background:#052e16;}
+#synclbl{font-size:9px;font-weight:700;letter-spacing:.06em;color:#6b7280;text-transform:uppercase;}
+#syncbtn.on #synclbl{color:#22c55e;}
+.inds{display:flex;gap:8px;}
+.ind{display:flex;align-items:center;gap:3px;font-size:9px;color:#6b7280;}
+.idot{width:6px;height:6px;border-radius:50%;background:#1f2937;transition:background .2s;}
+.idot.on{background:#22c55e;}
+#stop{width:58px;height:58px;border-radius:50%;background:#1a0505;border:2px solid #ef4444;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;user-select:none;gap:1px;}
+#stop:active{transform:scale(.94);}
+.sx{width:20px;height:20px;position:relative;}
+.sx::before,.sx::after{content:'';position:absolute;width:100%;height:2px;background:#ef4444;top:50%;left:0;border-radius:1px;}
+.sx::before{transform:translateY(-50%) rotate(45deg);}
+.sx::after{transform:translateY(-50%) rotate(-45deg);}
+.stxt{font-size:8px;font-weight:800;letter-spacing:.1em;color:#ef4444;}
+#bot{height:30px;background:#111827;border-top:1px solid #1f2937;display:flex;align-items:center;padding:0 12px;gap:8px;flex-shrink:0;}
+.pill{padding:2px 8px;border-radius:10px;font-size:9px;font-weight:700;letter-spacing:.05em;border:1px solid #1f2937;color:#6b7280;background:#1f2937;text-transform:uppercase;}
+.pill.fwd{background:#052e16;color:#22c55e;border-color:#22c55e;}
+.pill.rev{background:#1a0505;color:#ef4444;border-color:#ef4444;}
+.pill.trn{background:#1c1005;color:#f59e0b;border-color:#f59e0b;}
+#dbg{margin-left:auto;font-size:9px;color:#4b5563;}
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="top">
+    <div class="sta"><div class="sdot" id="cdot"></div><span id="ctxt">connecté</span></div>
+    <span class="ttl">Rover Lunaire</span>
+    <div class="sta"><span style="font-size:10px;">192.168.4.1</span></div>
+  </div>
+  <div id="mid">
+    <div class="panel">
+      <span class="plbl">Gauche</span>
+      <div class="jzone" id="jLz">
+        <div class="jbase"></div><div class="jring"></div>
+        <div class="jknob" id="jLk"><div class="jcore"></div></div>
+      </div>
+      <div class="bars">
+        <div class="bc"><div class="bval" id="lv0">0</div><div class="btrk"><div class="bfil" id="lf0"></div></div><div class="bnm">AV</div></div>
+        <div class="bc"><div class="bval" id="lv1">0</div><div class="btrk"><div class="bfil" id="lf1"></div></div><div class="bnm">ML</div></div>
+        <div class="bc"><div class="bval" id="lv2">0</div><div class="btrk"><div class="bfil" id="lf2"></div></div><div class="bnm">AR</div></div>
+      </div>
+    </div>
+    <div id="ctr">
+      <div class="spd"><span class="spdv" id="sv">0</span><span class="spdu">%</span></div>
+      <div id="syncbtn"><span id="synclbl">Sync off</span></div>
+      <div class="inds">
+        <div class="ind"><div class="idot" id="idf"></div><span>fwd</span></div>
+        <div class="ind"><div class="idot" id="idr"></div><span>rev</span></div>
+      </div>
+      <div id="stop"><div class="sx"></div><span class="stxt">STOP</span></div>
+    </div>
+    <div class="panel">
+      <span class="plbl">Droit</span>
+      <div class="jzone" id="jRz">
+        <div class="jbase"></div><div class="jring"></div>
+        <div class="jknob" id="jRk"><div class="jcore"></div></div>
+      </div>
+      <div class="bars">
+        <div class="bc"><div class="bval" id="rv0">0</div><div class="btrk"><div class="bfil" id="rf0"></div></div><div class="bnm">AV</div></div>
+        <div class="bc"><div class="bval" id="rv1">0</div><div class="btrk"><div class="bfil" id="rf1"></div></div><div class="bnm">ML</div></div>
+        <div class="bc"><div class="bval" id="rv2">0</div><div class="btrk"><div class="bfil" id="rf2"></div></div><div class="bnm">AR</div></div>
+      </div>
+    </div>
+  </div>
+  <div id="bot">
+    <span class="pill" id="pf">avance</span>
+    <span class="pill" id="pr">recule</span>
+    <span class="pill" id="pt">tourne</span>
+    <span id="dbg">en attente</span>
+  </div>
+</div>
+<script>
+(function(){
+  var DEAD=4,THROTTLE=80;
+  var synced=false,blocked=false,lastSend=0;
+  var L={y:0},R={y:0};
+  function clamp(v,a,b){return v<a?a:v>b?b:v;}
+
+  function makeJoy(zId,kId,state,cb){
+    var zone=document.getElementById(zId);
+    var knob=document.getElementById(kId);
+    var tid=null,cy=0,maxR=0,active=false;
+    function measure(){var r=zone.getBoundingClientRect();cy=r.top+r.height/2;maxR=r.height*0.36;}
+    function apply(cy2){
+      var r=zone.getBoundingClientRect();
+      var dy=clamp(cy2-cy,-maxR,maxR);
+      var pct=Math.round(-dy/maxR*100);
+      knob.style.top=(50+(dy/r.height*100))+'%';
+      state.y=pct;cb(pct);
+    }
+    function onS(e){
+      if(blocked)return;
+      e.preventDefault();e.stopPropagation();
+      measure();active=true;
+      var t=e.touches?e.touches[0]:e;
+      tid=e.touches?t.identifier:-1;
+      knob.style.borderColor='#60a5fa';
+      apply(t.clientY);
+    }
+    function onM(e){
+      if(!active||blocked)return;
+      e.preventDefault();e.stopPropagation();
+      var t;
+      if(e.touches){for(var i=0;i<e.touches.length;i++){if(e.touches[i].identifier===tid){t=e.touches[i];break;}}if(!t)return;}
+      else{t=e;}
+      apply(t.clientY);
+    }
+    function onE(e){
+      if(!active)return;
+      e.preventDefault();active=false;tid=null;
+      knob.style.top='50%';knob.style.borderColor='#3b82f6';
+      state.y=0;cb(0);
+    }
+    zone.addEventListener('touchstart',onS,{passive:false});
+    zone.addEventListener('touchmove',onM,{passive:false});
+    zone.addEventListener('touchend',onE,{passive:false});
+    zone.addEventListener('touchcancel',onE,{passive:false});
+    zone.addEventListener('mousedown',onS,false);
+    document.addEventListener('mousemove',onM,false);
+    document.addEventListener('mouseup',onE,false);
+  }
+
+  function col(v){return v>DEAD?'#22c55e':v<-DEAD?'#ef4444':'#3b82f6';}
+  function setBars(p,v){
+    var a=Math.abs(v),c=col(v);
+    for(var i=0;i<3;i++){
+      var f=document.getElementById(p+'f'+i);
+      var el=document.getElementById(p+'v'+i);
+      if(f){f.style.height=a+'%';f.style.background=c;}
+      if(el){el.textContent=a;}
+    }
+  }
+
+  function syncSide(src,tKnobId,tState,tPre){
+    if(!synced||blocked)return;
+    var v=src.y;
+    var knob=document.getElementById(tKnobId);
+    var r=knob.parentElement.getBoundingClientRect();
+    var mR=r.height*0.36;
+    if(Math.abs(v)>DEAD){
+      var dy=-v/100*mR;
+      knob.style.top=(50+(dy/r.height*100))+'%';
+      tState.y=v;setBars(tPre,v);
+    }else{
+      knob.style.top='50%';tState.y=0;setBars(tPre,0);
+    }
+  }
+
+  function ui(){
+    var lv=L.y,rv=R.y;
+    var avg=Math.round((Math.abs(lv)+Math.abs(rv))/2);
+    document.getElementById('sv').textContent=Math.round(Math.max(Math.abs(lv),Math.abs(rv)));
+    var fwd=lv>DEAD&&rv>DEAD,rev=lv<-DEAD&&rv<-DEAD;
+    var trn=(lv>DEAD&&rv<-DEAD)||(lv<-DEAD&&rv>DEAD);
+    document.getElementById('pf').className='pill'+(fwd?' fwd':'');
+    document.getElementById('pr').className='pill'+(rev?' rev':'');
+    document.getElementById('pt').className='pill'+(trn?' trn':'');
+    document.getElementById('idf').className='idot'+(synced&&fwd?' on':'');
+    document.getElementById('idr').className='idot'+(synced&&rev?' on':'');
+    var txt='en attente';
+    if(fwd)txt='avance '+avg+'%';
+    else if(rev)txt='recule '+avg+'%';
+    else if(lv>DEAD&&rv<-DEAD)txt='tourne droite';
+    else if(lv<-DEAD&&rv>DEAD)txt='tourne gauche';
+    document.getElementById('dbg').textContent=txt;
+    send(lv,rv);
+  }
+
+  function send(lv,rv){
+    var now=Date.now();
+    if(now-lastSend<THROTTLE)return;
+    lastSend=now;
+    fetch('http://192.168.4.1/cmd?L='+Math.round(lv)+'&R='+Math.round(rv),
+      {signal:AbortSignal.timeout(300)}).catch(function(){});
+  }
+
+  makeJoy('jLz','jLk',L,function(v){setBars('l',v);syncSide(L,'jRk',R,'r');ui();});
+  makeJoy('jRz','jRk',R,function(v){setBars('r',v);syncSide(R,'jLk',L,'l');ui();});
+
+  var sb=document.getElementById('syncbtn');
+  function togSync(e){if(e)e.preventDefault();synced=!synced;sb.classList.toggle('on',synced);document.getElementById('synclbl').textContent=synced?'Sync on':'Sync off';}
+  sb.addEventListener('click',togSync);
+  sb.addEventListener('touchend',togSync,{passive:false});
+
+  function doStop(e){
+    if(e)e.preventDefault();
+    blocked=true;L.y=0;R.y=0;
+    document.getElementById('jLk').style.top='50%';
+    document.getElementById('jRk').style.top='50%';
+    setBars('l',0);setBars('r',0);
+    document.getElementById('sv').textContent='0';
+    var d=document.getElementById('dbg');
+    d.textContent='ARRET URGENCE';d.style.color='#ef4444';
+    document.getElementById('cdot').style.background='#ef4444';
+    send(0,0);
+    setTimeout(function(){blocked=false;d.style.color='';d.textContent='en attente';document.getElementById('cdot').style.background='#22c55e';},2500);
+  }
+  var st=document.getElementById('stop');
+  st.addEventListener('click',doStop);
+  st.addEventListener('touchend',doStop,{passive:false});
+})();
+</script>
+</body>
+</html>
